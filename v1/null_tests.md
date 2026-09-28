@@ -55,6 +55,27 @@ Without an |ε| cut the |ε| axis now runs to 0.35 (weighted down by
 
 ![mean shear vs trace and |ε|](./figures/meanshear_shape.png)
 
+### Clusters (positive control)
+
+Tangential shear around CAMIRA (S20A, Oguri+2018) clusters at
+0.1 < z_cl < 0.2, sources taken from `release_v1` as is (no photo-z, so the
+low-z slice keeps most sources behind the lenses); raw per-tract
+lens–source sums stacked and bootstrapped over tracts
+(`scripts/cluster_shear.py --release-version 1`, `cluster-test-v1_4/`).
+
+| N_mem | clusters | γ_t total S/N (15 bins, 0.2′–360′) | γ_x null χ²/dof |
+|---|---|---|---|
+| 15–30 | 243 | 24.5 | 0.97 (p = 0.5) |
+| 30–50 | 66 | 19.2 | 0.72 (p = 0.72) |
+| ≥ 50 | 19 | 15.2 | 0.73 (p = 0.82) |
+
+γ_t is positive and falls monotonically with radius in every richness bin,
+with the ≥ 50 bin reaching γ_t ≈ 0.04 in the inner arcminute; the cross
+component is consistent with zero throughout. The previous release
+(z 0.08–0.15, two bins, `wsel` weights) gave 16.5σ and 14.6σ.
+
+![cluster tangential shear](./figures/cluster_shear.png)
+
 ### Mean shear vs position
 
 With the 14 XMM tracts of the dec −4.14…−2.29 band excluded (they carried
