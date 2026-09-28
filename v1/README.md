@@ -47,7 +47,7 @@ One row per primary detection passing the [selection](#selection) below.
 
 Band combination: per object, ŵ_b ∝ (S/N)_b² over r, i, z (g, y excluded),
 with dŵ_b/dg carried into every `*_dg*` column. `w_shape = wsel · w_opt`, w_opt = f₁ · f₂,
-f₁(s) = (s/50)^0.059 / [1 + (14.03/s)^1.64],
+f₁(s) = 3 · (s/50)^0.059 / [1 + (14.03/s)^1.64],
 f₂(v) = exp(−v/0.0875) · S(v; 0.565, 0.64) with S the quintic smooth step to
 0 at |ε| = 0.8 — fitted to minimise std(e)/⟨R⟩ with the full response,
 held-out gain 12.4% over `wsel` alone. The weight replaces the |ε| cut.
@@ -66,10 +66,10 @@ the whole release it is, per object,
 
 | | value |
 |---|---|
-| ⟨response⟩ | 0.11923 |
-| R_sel (½(R_sel,1 + R_sel,2)) | **−0.000875** (−0.73% of ⟨response⟩) |
-| R_sel,1 / R_sel,2 | −0.000911 / −0.000839 |
-| ⟨response⟩ + R_sel | 0.11836 |
+| ⟨response⟩ | 0.3577 |
+| R_sel (½(R_sel,1 + R_sel,2)) | **−0.00263** (−0.73% of ⟨response⟩) |
+| R_sel,1 / R_sel,2 | −0.00273 / −0.00252 |
+| ⟨response⟩ + R_sel | 0.3551 |
 
 computed the xlens way (`analysis/neff.py`): re-apply the hard cuts with
 every cut variable shifted by ±dg·dx/dg (dg = 0.01) and take
@@ -82,45 +82,35 @@ shifted quantities. Errors: bootstrap over **tracts**, not objects.
 
 ### Example: TreeCorr
 
-[`treecorr_example.py`](treecorr_example.py) loads the release and forms
-response-normalised correlation functions:
+Define the per-galaxy shear of the **sample** first — one response for the
+sample, never per object — then correlate `g1`, `g2` directly
+([`treecorr_example.py`](treecorr_example.py) wraps this):
 
 ```python
-import treecorr, fitsio, numpy as np
+import fitsio, numpy as np, treecorr
+
 cat = fitsio.read(".../release_v1/XMM/8279.fits",
                   columns=["ra", "dec", "e1", "e2", "response"])
-R = cat["response"].mean() + (-0.000875)            # <response> + R_sel
-src = treecorr.Catalog(ra=cat["ra"], dec=cat["dec"], g1=cat["e1"], g2=cat["e2"],
-                       ra_units="deg", dec_units="deg")   # e2 UNCHANGED, unit weights
+R_sel = -0.00263                                   # hard-cut response, whole release
+R = cat["response"].mean() + R_sel                 # sample response
+ra, dec = cat["ra"], cat["dec"]
+g1, g2 = cat["e1"] / R, cat["e2"] / R              # per-galaxy shear; e2 not flipped
+
+src = treecorr.Catalog(ra=ra, dec=dec, g1=g1, g2=g2, ra_units="deg", dec_units="deg")
+
 gg = treecorr.GGCorrelation(min_sep=1, max_sep=200, nbins=15, sep_units="arcmin")
-gg.process(src)
-xip, xim = gg.xip / R**2, gg.xim / R**2               # shear-shear
+gg.process(src)                                    # xi_+ = gg.xip, xi_- = gg.xim
+
 lens = treecorr.Catalog(ra=lens_ra, dec=lens_dec, ra_units="deg", dec_units="deg")
 ng = treecorr.NGCorrelation(min_sep=0.2, max_sep=100, nbins=15, sep_units="arcmin")
-ng.process(lens, src)
-gamma_t, gamma_x = ng.xi / R, ng.xi_im / R           # tangential / cross shear
+ng.process(lens, src)                              # gamma_t = ng.xi, gamma_x = ng.xi_im
 ```
 
-The weight is already inside `e1`/`e2`, so TreeCorr gets unit weights and
-`e2` is not flipped (`MergePipe` has rotated the shape into the sky frame).
-For tract-bootstrapped errors keep the raw per-tract sums (`xi * npairs`)
-and divide once at the end, as `scripts/cluster_shear.py` does.
-
-Whole release: **40,997,831 objects, N_eff = 30.78 M**, mean response
-⟨R⟩ = 0.1192, std(e)/⟨R⟩ = 0.361; ⟨γ₁⟩ = −0.00035 ± 0.00013,
-⟨γ₂⟩ = +0.00015 ± 0.00014 (bootstrap over tracts).
-
-| field | tract files | objects | ⟨γ₁⟩ | ⟨γ₂⟩ |
-|---|---|---|---|---|
-| GAMA09H | 90 | 8,170,239 | −0.0016 | −0.0005 |
-| GAMA15H | 40 | 4,950,590 | −0.0010 | +0.0011 |
-| HECTOMAP | 38 | 2,776,643 | −0.0011 | +0.0004 |
-| VVDS | 87 | 8,457,989 | −0.0003 | +0.0007 |
-| WIDE12H | 115 | 15,168,436 | +0.0005 | −0.0003 |
-| XMM | 16 | 1,473,934 | +0.0006 | +0.0016 |
-
-The field-to-field spread in ⟨γ₁⟩ is the RA structure seen in the
-[null tests](null_tests.md); 392 tracts enter, 6 of them keep no source.
+`g1`, `g2` already carry the weight, so TreeCorr gets unit weights; `e2`
+enters unchanged because `MergePipe` has rotated the shape into the sky
+frame. For tract-bootstrapped errors keep the raw per-tract sums
+(`xi * npairs`) and divide by the stacked response once at the end, as
+`scripts/cluster_shear.py` does.
 
 ## Selection
 

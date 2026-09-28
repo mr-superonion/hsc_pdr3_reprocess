@@ -10,7 +10,7 @@ component against zero and treat bins as independent. Grey histograms are
 the sample fraction per bin. Products: `diagnostics-v1_4/`, `figures-v1_4/`
 (the 406-tract stack is kept under `figures-v1_4/all_tracts/`).
 
-Whole sample: **40,997,831 objects**, ⟨R⟩ = 0.119, ⟨γ₁⟩ = −0.00035 ± 0.00013,
+Whole sample: **40,997,831 objects**, ⟨R⟩ = 0.358, ⟨γ₁⟩ = −0.00035 ± 0.00013,
 ⟨γ₂⟩ = +0.00015 ± 0.00014 (bootstrap over tracts).
 
 ### Mean shear vs PSF
