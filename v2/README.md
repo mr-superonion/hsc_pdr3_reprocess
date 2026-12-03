@@ -17,7 +17,7 @@ pipeline as DP2. Paths below are relative to the HSC_PDR3 data directory on NERS
 | merge | `merge-v2/<field>/<tract>.fits` | 398 tract catalogs, **121.1 M detections**, S/N²-weighted band combination (unweighted shapes) |
 | patch selection | `patch_properties-v2.fits`, `patch_selection-v2.fits` | per-patch average survey properties and the patch cuts ([selection](#selection)) |
 | merge with patch cuts | `merge-v2_withcut/<field>/<tract>.fits` | the 18,448 passing patches: 107.6 M detections |
-| diagnostics | `diagnostics-v2_withcut/`, `figures-release-v2/` | per-tract null-test sums and stacked figures — [null tests](null_tests.md) |
+| diagnostics | `diagnostics-v2/`, `figures-release-v2/` | per-tract null-test sums and stacked figures — [null tests](null_tests.md) |
 | **release** | `release-v2/<field>/<tract>.fits` | **379 tract files, 61,237,002 objects**, 331 columns, selection applied, w_opt applied, `e1`/`e2`/`response` and the extinction (`<b>_a_ext`, `<b>_mag_gauss2_dered`) added |
 | extinction | `extinction-v2/<field>/<tract>.fits` | row-aligned with the release: `object_id`, `a_g…a_y` — see [Extinction](#extinction) |
 | photo-z | `release-pz-v2/<field>/<tract>.fits` | row-aligned with the release — see [photoz.md](photoz.md) |
