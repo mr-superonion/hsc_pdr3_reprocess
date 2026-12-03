@@ -3,7 +3,7 @@
 [← back to README](README.md) · [null tests](null_tests.md) · [maps](maps.md)
 
 FlexZBoost (grizy, gauss2) trained on reference redshifts matched to the **release-v2** detections;
-project `photoz-v2/` (same recipe as v1, `photoz-v1/`).
+project `photoz-v2/`.
 
 ## Catalog
 
@@ -37,18 +37,15 @@ only: no sheared (1p/1m/2p/2m) photo-z and no stored p(z) (`scripts/step9_photoz
 Bias = median (z_p − z)/(1 + z), σ_NMAD, outliers |Δz|/(1 + z) > 0.15. The test set is dominated by
 GAMA09H (COSMOS photo-z references reach faint magnitudes); outside it σ_NMAD is 0.021–0.042.
 
-| sample | estimator | bias | σ_NMAD | outliers | v1 (σ_NMAD / outliers)¹ |
-|---|---|---|---|---|---|
-| all references | zmode | −0.0020 | 0.071 | 27.5% | 0.083 / 30.1% |
-| all references | zbest | +0.0037 | 0.070 | 26.8% | |
-| spectroscopic (24,049) | zmode | −0.0031 | 0.028 | 11.7% | 0.033 / 12.6% |
-| spectroscopic | zbest | −0.0029 | 0.028 | 11.2% | |
+| sample | estimator | bias | σ_NMAD | outliers |
+|---|---|---|---|---|
+| all references | zmode | −0.0020 | 0.071 | 27.5% |
+| all references | zbest | +0.0037 | 0.070 | 26.8% |
+| spectroscopic (24,049) | zmode | −0.0031 | 0.028 | 11.7% |
+| spectroscopic | zbest | −0.0029 | 0.028 | 11.2% |
 
-¹ v1: `check_model.py` on 20,000 v1 test objects (zmode); v2 on the same 20,000-object check: all 0.071 / 27.1%, spectroscopic 0.029 / 11.4%.
-
-The p(z) are narrower than v1's at fixed magnitude: by ~14% at i < 24 and ~30% at i > 24.5 (half
-width of the 16–84% interval). Their calibration (PIT) has not been tested yet; until it is, treat the
-faint-end widths with care.
+The calibration of the p(z) widths (PIT) has not been tested yet; until it is, treat the faint-end
+widths with care.
 
 ![photo-z vs reference](./figures/photoz/zphot_vs_zref.png)
 ![photo-z vs spectroscopic reference](./figures/photoz/zphot_vs_zref_spec.png)
