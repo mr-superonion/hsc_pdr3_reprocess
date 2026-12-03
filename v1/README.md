@@ -3,23 +3,24 @@
 anacal/fpfs shear measurement on the HSC PDR3 wide coadds (g,r,i,z,y;
 detection and shape on r,i,z), 406 tracts in six fields (GAMA09H, GAMA15H,
 HECTOMAP, VVDS, WIDE12H, XMM), run through the same xlens pipeline as DP2.
-The current release is [v2](../v2/README.md).
+Folders are relative to the HSC_PDR3 data directory on NERSC; renamed 2026-12-02
+(`release-v1`, `extinction-v1`, `process-v1_3`). The current release is [v2](../v2/README.md).
 
 | document | contents |
 |---|---|
 | [null_tests.md](null_tests.md) | mean shear vs PSF, photometry, depth/survey properties, shape, position; cluster tangential shear (positive control) |
 | [histograms.md](histograms.md) | 1-D and 2-D distributions of the catalog quantities |
 
-| stage | contents |
-|---|---|
-| measurement | 21,088 patch catalogs, per-object PSF, 393 columns |
-| merge | 406 tract catalogs, **95.52 M detections**, S/N²-weighted band combination + optimal weight `w_opt` applied to the shape |
-| diagnostics | per-tract null-test sums and stacked figures under the release selection — [null tests](null_tests.md), [histograms](histograms.md) |
-| cluster test | γ_t around CAMIRA clusters, 0.1 < z < 0.2, three richness bins — [positive control](null_tests.md#clusters-positive-control) |
-| extinction | row-aligned with the release: `object_id`, `a_g…a_y` = SFD98 extinction + per-patch stellar-sequence zero-point offset — see [Extinction](#extinction) |
-| **release** | **386 tract files, 40,997,831 objects**, 229 columns, release selection applied, `e1`/`e2`/`response` added |
+| stage | path | contents |
+|---|---|---|
+| measurement | `process-v1_3/<field>/<tract>/<patch>.fits` | 21,088 patch catalogs, per-object PSF, 393 columns |
+| merge | `merge-v1_3/<field>/<tract>.fits` | 406 tract catalogs, **95.52 M detections**, S/N²-weighted band combination + optimal weight `w_opt` applied to the shape |
+| diagnostics | `diagnostics-v1_4/`, `figures-v1_4/` (deleted; figures kept in `figures/`) | per-tract null-test sums and stacked figures under the release selection — [null tests](null_tests.md), [histograms](histograms.md) |
+| cluster test | `cluster-test-v1_4/` (deleted; figure in `figures/cluster_shear.png`) | γ_t around CAMIRA clusters, 0.1 < z < 0.2, three richness bins — [positive control](null_tests.md#clusters-positive-control) |
+| extinction | `extinction-v1/<field>/<tract>.fits` | row-aligned with the release: `object_id`, `a_g…a_y` = SFD98 extinction + per-patch stellar-sequence zero-point offset — see [Extinction](#extinction) |
+| **release** | `release-v1/<field>/<tract>.fits` | **386 tract files, 40,997,831 objects**, 229 columns, release selection applied, `e1`/`e2`/`response` added |
 
-## Shape catalog
+## Shape catalog (`release-v1`)
 
 One row per primary detection passing the [selection](#selection) below.
 `<b>` is `hsc_g`, `hsc_r`, `hsc_i`, `hsc_z`, `hsc_y`.
@@ -56,7 +57,7 @@ held-out gain 12.4% over the detection weight alone. The weight replaces the
 
 ## Extinction
 
-The extinction catalog carries, row-aligned with the release (one file per tract),
+`extinction-v1/<field>/<tract>.fits` carries, row-aligned with the release,
 `a_b = R_b·E(B−V)_SFD98 + b_mag_offset(tract, patch)` for b = g, r, i, z, y,
 with R = (3.240, 2.276, 1.633, 1.263, 1.075) (the HSC database `a_<b>`
 recipe) plus PDR3's per-patch stellar-sequence zero-point offset
@@ -93,7 +94,7 @@ every cut variable shifted by ±dg·dx/dg (dg = 0.01) and take
 depth/seeing cuts and the tract exclusion have no shear response, and
 there is no |ε| cut (its role is taken by the smooth `f₂`, whose response
 is inside `fpfs1_de*_dg*`). For a subsample (a tomographic bin, a
-magnitude slice) recompute it from the merged catalog, which carries the
+magnitude slice) recompute it from `merge-v1_3`, which carries the
 shifted quantities. Errors: bootstrap over **tracts**, not objects.
 
 ### Example: TreeCorr
@@ -105,7 +106,7 @@ sample, never per object — then correlate `g1`, `g2` directly
 ```python
 import fitsio, numpy as np, treecorr
 
-cat = fitsio.read("XMM/8279.fits",                 # one release tract file
+cat = fitsio.read("release-v1/XMM/8279.fits",
                   columns=["ra", "dec", "e1", "e2", "response"])
 R_sel = -0.00263                                   # hard-cut response, whole release
 R = cat["response"].mean() + R_sel                 # sample response
@@ -125,12 +126,13 @@ ng.process(lens, src)                              # gamma_t = ng.xi, gamma_x = 
 `g1`, `g2` already carry the weight, so TreeCorr gets unit weights; `e2`
 enters unchanged because `MergePipe` has rotated the shape into the sky
 frame. For tract-bootstrapped errors keep the raw per-tract sums
-(`xi * npairs`) and divide by the stacked response once at the end.
+(`xi * npairs`) and divide by the stacked response once at the end, as
+`scripts/cluster_shear.py` does.
 
 ## Selection
 
-Applied in the release and in the diagnostics; cumulative over the
-95,522,639 merged detections.
+Applied in `release-v1` and in the diagnostics; cumulative over the
+95,522,639 detections of `merge-v1_3`.
 
 | group | cut | keeps (cumulative) |
 |---|---|---|

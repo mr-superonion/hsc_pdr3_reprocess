@@ -4,7 +4,7 @@
 
 Distributions of the catalog quantities under the
 [release selection](README.md#selection), stacked over the 392 release
-tracts. PSF FWHM axes are in
+tracts (`diagnostics-v1_4/<field>/hist_<tract>.fits`). PSF FWHM axes are in
 arcsec (the `ext_shapeHSM` moments are stored in arcsec²).
 
 ![1-D distributions](./figures/hist_1d.png)

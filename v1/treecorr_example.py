@@ -8,7 +8,7 @@ Per-galaxy shear for a sample is  g_i = e_i / R,  R = <response> + R_sel
 the release's hard cuts for the whole release; recompute it for a
 different subsample (merge-v1_3 carries the shifted quantities).
 
-    python treecorr_example.py --field XMM --ntract 8
+    python treecorr_example.py --release-dir <path>/release-v1 --field XMM --ntract 8
 """
 import argparse
 import glob
@@ -18,7 +18,7 @@ import fitsio
 import numpy as np
 import treecorr
 
-RELEASE = "/global/cfs/cdirs/cosmo/users/xiangchl/HSC_PDR3/release-v1"
+RELEASE = "release-v1"        # the release folder (relative to the HSC_PDR3 data directory); see --release-dir
 R_SEL = -0.002625            # per object, whole release (-0.73% of <response>)
 
 
@@ -32,9 +32,9 @@ def load_shear(files, r_sel=R_SEL):
     return cat["ra"], cat["dec"], g1, g2
 
 
-def release_files(fields=None, ntract=None):
-    fields = fields or sorted(os.listdir(RELEASE))
-    files = [p for f in fields for p in sorted(glob.glob(os.path.join(RELEASE, f, "*.fits")))]
+def release_files(fields=None, ntract=None, release=RELEASE):
+    fields = fields or sorted(os.listdir(release))
+    files = [p for f in fields for p in sorted(glob.glob(os.path.join(release, f, "*.fits")))]
     return files[:ntract] if ntract else files
 
 
@@ -59,8 +59,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--field", default="XMM")
     p.add_argument("--ntract", type=int, default=4)
+    p.add_argument("--release-dir", default=RELEASE, help="path to the release-v1 folder")
     a = p.parse_args()
-    ra, dec, g1, g2 = load_shear(release_files([a.field], a.ntract))
+    ra, dec, g1, g2 = load_shear(release_files([a.field], a.ntract, a.release_dir))
     print(f"{len(ra):,} galaxies; std(g1) = {g1.std():.3f}")
     for t, xp, xm, e in zip(*shear_shear(ra, dec, g1, g2)):
         print(f"  theta={t:7.2f}'  xi+={xp:+.3e}  xi-={xm:+.3e}  +-{e:.1e}")

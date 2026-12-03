@@ -2,25 +2,26 @@
 
 [← back to README](README.md) · [null tests](null_tests.md) · [maps](maps.md)
 
-FlexZBoost (grizy, gauss2) trained on reference redshifts matched to the **v2 release** detections
-(same recipe as v1).
+FlexZBoost (grizy, gauss2) trained on reference redshifts matched to the **release-v2** detections;
+project `photoz-v2/` (same recipe as v1, `photoz-v1/`).
 
 ## Catalog
 
-One file per tract, **row-aligned with the release** (same `object_id` order): the photo-z of every
-merged detection, selected by `object_id`.
+`release-pz-v2/<field>/<tract>.fits`, **row-aligned with `release-v2`** (same `object_id` order), the
+rows of `merge-pz-v2_withcut` (photo-z of every merged detection) selected by `object_id`.
 
 | column | meaning |
 |---|---|
-| `object_id` | as in the release |
+| `object_id` | as in `release-v2` |
 | `i_dered` | dereddened i: `hsc_i_mag_gauss2 − a_i` (the model was trained to i ≈ 25.5; flag beyond) |
 | `zmode_0` | mode of p(z) |
 | `z025_0`, `z160_0`, `z500_0`, `z840_0`, `z975_0` | 2.5 / 16 / 50 / 84 / 97.5 % points of the p(z) CDF |
 | `zbest_0` | argmin of the risk with γ = 0.15 (xlens convention) |
 
-Inputs: `hsc_<b>_mag_gauss2 − a_<b>` (the v2 extinction catalog), features
+Inputs: `hsc_<b>_mag_gauss2 − a_<b>` (`extinction-v2` / `extinction-merge-v2_withcut`), features
 `[i, g−r, r−i, i−z, z−y]`, no magnitude errors; p(z) on 601 points over 0 < z < 6. Undistorted catalog
-only: no sheared (1p/1m/2p/2m) photo-z and no stored p(z) (≈ 150 GB for the release).
+only: no sheared (1p/1m/2p/2m) photo-z and no stored p(z) (`scripts/step9_photoz.py --pdfs` writes them,
+≈ 150 GB for the release).
 
 ## Training
 
@@ -43,7 +44,7 @@ GAMA09H (COSMOS photo-z references reach faint magnitudes); outside it σ_NMAD i
 | spectroscopic (24,049) | zmode | −0.0031 | 0.028 | 11.7% | 0.033 / 12.6% |
 | spectroscopic | zbest | −0.0029 | 0.028 | 11.2% | |
 
-¹ v1: the same check on 20,000 v1 test objects (zmode); v2 on the same 20,000-object check: all 0.071 / 27.1%, spectroscopic 0.029 / 11.4%.
+¹ v1: `check_model.py` on 20,000 v1 test objects (zmode); v2 on the same 20,000-object check: all 0.071 / 27.1%, spectroscopic 0.029 / 11.4%.
 
 The p(z) are narrower than v1's at fixed magnitude: by ~14% at i < 24 and ~30% at i > 24.5 (half
 width of the 16–84% interval). Their calibration (PIT) has not been tested yet; until it is, treat the

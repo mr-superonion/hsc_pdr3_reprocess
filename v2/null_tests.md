@@ -7,8 +7,8 @@ Mean shear against PSF, photometry, depth/survey properties, shape and position 
 (`fpfs1_e` = w_opt · ε). Raw per-tract sums stacked over the release tracts and bootstrapped over
 tracts; p-values are per component against zero and treat bins as independent (correlations between
 bins are ignored). Grey histograms are the sample fraction per bin. Only the r, i, z (and band-free)
-properties are shown: g and y enter neither detection nor shape. Slopes below are weighted linear fits
-to the binned means.
+properties are shown: g and y enter neither detection nor shape. Products: `diagnostics-v2_withcut/`,
+`figures-release-v2/`; slopes below are weighted linear fits to the binned means.
 
 Whole sample: **62,731,063 objects**, ⟨response⟩ = 0.247, ⟨γ₁⟩ = (−0.25 ± 0.14)×10⁻³,
 ⟨γ₂⟩ = (+0.14 ± 0.13)×10⁻³.

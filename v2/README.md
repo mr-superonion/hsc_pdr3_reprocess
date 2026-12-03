@@ -2,7 +2,7 @@
 
 anacal/fpfs shear measurement on the HSC PDR3 wide coadds (g,r,i,z,y; detection and shape on r,i,z),
 406 tracts in six fields (GAMA09H, GAMA15H, HECTOMAP, VVDS, WIDE12H, XMM), run through the same xlens
-pipeline as DP2.
+pipeline as DP2. Paths below are relative to the HSC_PDR3 data directory on NERSC.
 
 | document | contents |
 |---|---|
@@ -11,18 +11,18 @@ pipeline as DP2.
 | [photoz.md](photoz.md) | FlexZBoost photo-z: training, test-set metrics, catalog columns |
 | [treecorr_example.py](treecorr_example.py) | loading the release and correlating it with TreeCorr |
 
-| stage | contents |
-|---|---|
-| measurement | 21,079 patch catalogs, per-object PSF with the per-tract PSF-model correction (below) |
-| merge | 406 tract catalogs, **124.5 M detections**, S/N²-weighted band combination (unweighted shapes) |
-| patch selection | per-patch average survey properties and the patch cuts ([selection](#selection)) |
-| merge with patch cuts | the 18,683 passing patches: 110.8 M detections |
-| diagnostics | per-tract null-test sums and stacked figures — [null tests](null_tests.md) |
-| **release** | **387 tract files, 62,731,063 objects**, 321 columns, selection applied, w_opt applied, `e1`/`e2`/`response` added |
-| extinction | one file per tract, row-aligned with the release: `object_id`, `a_g…a_y` — see [Extinction](#extinction) |
-| photo-z | one file per tract, row-aligned with the release — see [photoz.md](photoz.md) |
-| randoms | one file per release patch: 145.9 M randoms, 100 per arcmin² of unmasked area — see [Randoms](#randoms) |
-| maps | HealSparse, nside 1024 — see [maps.md](maps.md) |
+| stage | path | contents |
+|---|---|---|
+| measurement | `process-v2/<field>/<tract>/<patch>.fits` | 21,079 patch catalogs, per-object PSF with the per-tract PSF-model correction (below) |
+| merge | `merge-v2/<field>/<tract>.fits` | 406 tract catalogs, **124.5 M detections**, S/N²-weighted band combination (unweighted shapes) |
+| patch selection | `patch_properties-v2.fits`, `patch_selection-v2.fits` | per-patch average survey properties and the patch cuts ([selection](#selection)) |
+| merge with patch cuts | `merge-v2_withcut/<field>/<tract>.fits` | the 18,683 passing patches: 110.8 M detections |
+| diagnostics | `diagnostics-v2_withcut/`, `figures-release-v2/` | per-tract null-test sums and stacked figures — [null tests](null_tests.md) |
+| **release** | `release-v2/<field>/<tract>.fits` | **387 tract files, 62,731,063 objects**, 321 columns, selection applied, w_opt applied, `e1`/`e2`/`response` added |
+| extinction | `extinction-v2/<field>/<tract>.fits` | row-aligned with the release: `object_id`, `a_g…a_y` — see [Extinction](#extinction) |
+| photo-z | `release-pz-v2/<field>/<tract>.fits` | row-aligned with the release — see [photoz.md](photoz.md) |
+| randoms | `random/v2/<field>/<tract>/<x>,<y>.fits` | 145.9 M randoms, 100 per arcmin² of unmasked area — see [Randoms](#randoms) |
+| maps | `maps/v2/hsc_v2_<name>.hsp` | HealSparse, nside 1024 — see [maps.md](maps.md) |
 
 ## What changed from v1
 
@@ -31,11 +31,11 @@ pipeline as DP2.
 | noise-bias correction | renoising with an equal-variance noise image | spectral renoising (c = 0.1): far less added noise in the shapes |
 | shape kernel | fixed | per band and patch: √2 × PSF-derived width × √1.1 |
 | PSF model | HSC PSF as is | per-tract mean residual of the PSF stars, weighted by (m − 14), added to every source's PSF (r, i, z), unit-normalised |
-| optimal weight | applied by the merge | applied when the release is built; refitted with R_sel included |
+| optimal weight | applied by the merge | applied by the release builder (`scripts/step8_release_v2.py`); refitted with R_sel included |
 | survey-property cuts | per object | per **patch**, on the patch averages ([selection](#selection)) |
 | objects | 40.997 M | **62.731 M** at the same per-object noise (σ(We)/⟨R⟩ 0.3614 vs 0.3612) |
 
-## Shape catalog
+## Shape catalog (`release-v2`)
 
 One row per primary detection passing the [selection](#selection). `<b>` is `hsc_g` … `hsc_y`.
 
@@ -70,7 +70,7 @@ g = Σ e / Σ (response + R_sel) for a sample, never a mean of per-object ratios
 of the hard cuts (magnitudes, colours, r/i/z S/N, trace; every cut variable shifted by ±dg·dx/dg),
 is **−0.74% of ⟨response⟩** for the whole release (R_sel ≈ −0.0018 per object, ⟨response⟩ = 0.2467).
 The patch-level cuts, masks and field cuts do not respond to shear. For a subsample, recompute it
-from the merged catalog with the patch cuts, which carries the shifted quantities. Errors: bootstrap over **tracts**.
+from `merge-v2_withcut`, which carries the shifted quantities. Errors: bootstrap over **tracts**.
 
 Whole release: ⟨γ₁⟩ = (−0.25 ± 0.14)×10⁻³, ⟨γ₂⟩ = (+0.14 ± 0.13)×10⁻³.
 
@@ -88,7 +88,7 @@ effect ([null tests](null_tests.md)).
 
 ## Selection
 
-Patch level, on each patch's **average** over its objects : PSF FWHM 0.44–1.2″ in
+Patch level, on each patch's **average** over its objects (`scripts/patch_cuts_v2.json`): PSF FWHM 0.44–1.2″ in
 g, r, i, y and 0.48–1.2″ in z; |⟨e₁⟩|, |⟨e₂⟩| < 0.15 and |⟨e4₁⟩|, |⟨e4₂⟩| < 0.030 (PSF, all bands);
 ⟨size4⟩ > 2.11 in z; `n_inputs` 3–10 in g, r, z, y and 3–15 in i. 18,683 of 21,079 patches pass.
 
@@ -110,16 +110,16 @@ per unmasked arcmin².
 
 ## Extinction
 
-One file per tract, row-aligned with the release: `a_b = R_b·E(B−V)_SFD98 +
+`extinction-v2/<field>/<tract>.fits`, row-aligned with the release: `a_b = R_b·E(B−V)_SFD98 +
 b_mag_offset(tract, patch)` with R = (3.240, 2.276, 1.633, 1.263, 1.075) plus PDR3's per-patch
 stellar-sequence zero-point offset (`mag_offsets.csv`); missing or placeholder offsets set to 0 — the
 v1 recipe. Use `mag_b − a_b` for dereddened magnitudes and colours.
 
 ## Randoms
 
-One file per release patch: the HSC pipeline randoms
+`random/v2/<field>/<tract>/<x>,<y>.fits`, one file per release patch: the HSC pipeline randoms
 (100 per arcmin², i band) restricted to `detect_isPrimary`, the release patches and field cuts, and
-the v2 mask — the base-mask bit (bit 0 of the per-patch measurement mask) not set at the random's own pixel.
+the v2 mask — bit 0 of `systematics-v1/<field>/<tract>/mask_<patch>.fits` not set at the random's own pixel.
 Columns `id, ra, dec, tract, patch_x, patch_y, x, y, i_n_inputs, adjust_density`. 145,876,345 randoms
 = 405.2 deg². The galaxies instead cut the Gaussian-weighted masked fraction (`n_mask_base` < 0.035),
 so near mask edges they are removed slightly more aggressively than the randoms.

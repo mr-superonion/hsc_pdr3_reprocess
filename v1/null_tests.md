@@ -57,7 +57,7 @@ Without an |ε| cut the |ε| axis now runs to 0.35 (weighted down by
 ### Clusters (positive control)
 
 Tangential shear around CAMIRA (S20A, Oguri+2018) clusters at
-0.1 < z_cl < 0.2, sources taken from the release as is (no photo-z, so the
+0.1 < z_cl < 0.2, sources taken from `release-v1` as is (no photo-z, so the
 low-z slice keeps most sources behind the lenses); raw per-tract
 lens–source sums stacked and bootstrapped over tracts
 
