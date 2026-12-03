@@ -4,11 +4,10 @@
 
 Mean shear against PSF, photometry, depth/survey properties, shape and
 position under the [release selection](README.md#selection), estimator
-`Σ e / Σ response` with `e = w_shape ε`. Raw per-tract sums stacked over
+`Σ e / Σ response` with `e = wsel · fpfs1_e` (`fpfs1_e` = w_opt · ε, `wsel` the detection weight). Raw per-tract sums stacked over
 the 392 release tracts and bootstrapped over tracts; p-values are per
 component against zero and treat bins as independent. Grey histograms are
-the sample fraction per bin. Products: `diagnostics-v1_4/`, `figures-v1_4/`
-(the 406-tract stack is kept under `figures-v1_4/all_tracts/`).
+the sample fraction per bin.
 
 Whole sample: **40,997,831 objects**, ⟨R⟩ = 0.358, ⟨γ₁⟩ = −0.00035 ± 0.00013,
 ⟨γ₂⟩ = +0.00015 ± 0.00014 (bootstrap over tracts).
@@ -58,10 +57,9 @@ Without an |ε| cut the |ε| axis now runs to 0.35 (weighted down by
 ### Clusters (positive control)
 
 Tangential shear around CAMIRA (S20A, Oguri+2018) clusters at
-0.1 < z_cl < 0.2, sources taken from `release_v1` as is (no photo-z, so the
+0.1 < z_cl < 0.2, sources taken from the release as is (no photo-z, so the
 low-z slice keeps most sources behind the lenses); raw per-tract
 lens–source sums stacked and bootstrapped over tracts
-(`scripts/cluster_shear.py --release-version 1`, `cluster-test-v1_4/`).
 
 | N_mem | clusters | γ_t total S/N (15 bins, 0.2′–360′) | γ_x null χ²/dof |
 |---|---|---|---|

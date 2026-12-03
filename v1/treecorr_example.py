@@ -1,8 +1,8 @@
 """Load the HSC PDR3 AnaCal release catalog and measure correlation
 functions with TreeCorr.
 
-Release columns:  e1, e2 = w * eps  (w = w_shape = wsel * w_opt),
-                  response = 0.5 * sum_i (w d eps_i/dg_i + eps_i dw/dg_i).
+Release columns:  e1, e2 = wsel * fpfs1_e  (fpfs1_e = w_opt * eps, wsel = detection weight),
+                  response = 0.5 * sum_i (wsel d fpfs1_e_i/dg_i + fpfs1_e_i dwsel/dg_i).
 Per-galaxy shear for a sample is  g_i = e_i / R,  R = <response> + R_sel
 (one number per sample, never per object).  R_SEL is the +-dg response of
 the release's hard cuts for the whole release; recompute it for a
@@ -18,7 +18,7 @@ import fitsio
 import numpy as np
 import treecorr
 
-RELEASE = "/global/cfs/cdirs/cosmo/users/xiangchl/HSC_PDR3/release_v1"
+RELEASE = "/global/cfs/cdirs/cosmo/users/xiangchl/HSC_PDR3/release-v1"
 R_SEL = -0.002625            # per object, whole release (-0.73% of <response>)
 
 
