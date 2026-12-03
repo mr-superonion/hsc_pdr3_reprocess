@@ -10,8 +10,8 @@ bins are ignored). Grey histograms are the sample fraction per bin. Only the r, 
 properties are shown: g and y enter neither detection nor shape. Products: `diagnostics-v2_withcut/`,
 `figures-release-v2/`; slopes below are weighted linear fits to the binned means.
 
-Whole sample: **62,731,063 objects**, ⟨response⟩ = 0.247, ⟨γ₁⟩ = (−0.25 ± 0.14)×10⁻³,
-⟨γ₂⟩ = (+0.14 ± 0.13)×10⁻³.
+Whole sample: **60,692,890 objects**, ⟨response⟩ = 0.247, ⟨γ₁⟩ = (−0.17 ± 0.13)×10⁻³,
+⟨γ₂⟩ = (+0.09 ± 0.14)×10⁻³.
 
 ### Mean shear vs PSF
 
@@ -19,12 +19,12 @@ PSF ellipticity is the additive-bias test; leakage shows as a slope α = dγ/de_
 
 | | r | i | z |
 |---|---|---|---|
-| γ₁ vs PSF e₁ | −0.0085 (3.7σ) | +0.0010 (0.5σ) | −0.0019 (0.9σ) |
-| γ₂ vs PSF e₂ | −0.0081 (4.0σ) | −0.0085 (4.6σ) | −0.0037 (1.8σ) |
+| γ₁ vs PSF e₁ | −0.0087 (3.8σ) | +0.0006 (0.3σ) | −0.0019 (0.9σ) |
+| γ₂ vs PSF e₂ | −0.0085 (4.1σ) | −0.0090 (4.7σ) | −0.0039 (1.9σ) |
 
 γ₂ leaks at α ≈ −0.008 against the r- and i-band PSF, as in v1 (−0.009): a property of the shape
 measurement, not of the selection. γ₁ now shows a similar r-band leakage. Against PSF size the trends are
-weak except z (2.9σ in γ₁, 3.1σ in γ₂); the 4th-order PSF ellipticity e4₁ in r carries a 4.5σ slope in γ₁.
+weak except z (3.0σ in γ₁, 2.9σ in γ₂); the 4th-order PSF ellipticity e4₁ in r carries a 4.8σ slope in γ₁.
 
 ![mean shear vs PSF ellipticity](./figures/meanshear_psf_shape.png)
 ![mean shear vs PSF 4th-order ellipticity](./figures/meanshear_psf_shape4.png)
@@ -34,7 +34,7 @@ weak except z (2.9σ in γ₁, 3.1σ in γ₂); the 4th-order PSF ellipticity e4
 ### Mean shear vs photometry
 
 Flat in magnitude, S/N and colour: no slope above 2σ in either component (largest: γ₂ vs r flux error,
-2.4σ).
+2.5σ).
 
 ![mean shear vs magnitude](./figures/meanshear_mag.png)
 ![mean shear vs S/N](./figures/meanshear_snr.png)
@@ -44,7 +44,7 @@ Flat in magnitude, S/N and colour: no slope above 2σ in either component (large
 ### Mean shear vs depth and survey properties
 
 The residual family of v1 is still there: γ₁ becomes more negative in deeper i-band coverage
-(`i_n_inputs`, −4.0σ) and varies along RA (5.5σ; the per-field offsets of the
+(`i_n_inputs`, −4.2σ) and varies along RA (4.9σ; the per-field offsets of the
 [README](README.md#per-object-shear)). Mask fraction, background and the PSF-discontinuity fraction show
 no slope (< 1σ). It is an additive term of order 10⁻³ per field, to be budgeted, not cut away.
 
@@ -55,8 +55,8 @@ no slope (< 1σ). It is an additive term of order 10⁻³ per field, to be budge
 
 ### Mean shear vs shape
 
-No |ε| cut: f₂ down-weights large |ε|. γ₁ changes by −1.7×10⁻³ per unit |ε| (1.8σ); trace shows no
-slope (0.7σ in γ₁, 2.5σ in γ₂). The small-trace excess of the uncorrected v2 PSF is gone with the
+No |ε| cut: f₂ down-weights large |ε|. γ₁ changes by −0.9×10⁻³ per unit |ε| (0.9σ); trace shows no
+slope (0.8σ in γ₁, 2.7σ in γ₂). The small-trace excess of the uncorrected v2 PSF is gone with the
 per-tract PSF-model correction.
 
 ![mean shear vs trace and |ε|](./figures/meanshear_shape.png)

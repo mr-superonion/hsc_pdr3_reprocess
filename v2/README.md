@@ -14,14 +14,14 @@ pipeline as DP2. Paths below are relative to the HSC_PDR3 data directory on NERS
 | stage | path | contents |
 |---|---|---|
 | measurement | `process-v2/<field>/<tract>/<patch>.fits` | 21,079 patch catalogs, per-object PSF with the per-tract PSF-model correction (below) |
-| merge | `merge-v2/<field>/<tract>.fits` | 406 tract catalogs, **124.5 M detections**, S/N²-weighted band combination (unweighted shapes) |
+| merge | `merge-v2/<field>/<tract>.fits` | 398 tract catalogs, **121.1 M detections**, S/N²-weighted band combination (unweighted shapes) |
 | patch selection | `patch_properties-v2.fits`, `patch_selection-v2.fits` | per-patch average survey properties and the patch cuts ([selection](#selection)) |
-| merge with patch cuts | `merge-v2_withcut/<field>/<tract>.fits` | the 18,683 passing patches: 110.8 M detections |
+| merge with patch cuts | `merge-v2_withcut/<field>/<tract>.fits` | the 18,448 passing patches: 107.6 M detections |
 | diagnostics | `diagnostics-v2_withcut/`, `figures-release-v2/` | per-tract null-test sums and stacked figures — [null tests](null_tests.md) |
-| **release** | `release-v2/<field>/<tract>.fits` | **387 tract files, 62,731,063 objects**, 321 columns, selection applied, w_opt applied, `e1`/`e2`/`response` added |
+| **release** | `release-v2/<field>/<tract>.fits` | **379 tract files, 60,692,890 objects**, 321 columns, selection applied, w_opt applied, `e1`/`e2`/`response` added |
 | extinction | `extinction-v2/<field>/<tract>.fits` | row-aligned with the release: `object_id`, `a_g…a_y` — see [Extinction](#extinction) |
 | photo-z | `release-pz-v2/<field>/<tract>.fits` | row-aligned with the release — see [photoz.md](photoz.md) |
-| randoms | `random/v2/<field>/<tract>/<x>,<y>.fits` | 145.9 M randoms, 100 per arcmin² of unmasked area — see [Randoms](#randoms) |
+| randoms | `random/v2/<field>/<tract>/<x>,<y>.fits` | 140.9 M randoms, 100 per arcmin² of unmasked area — see [Randoms](#randoms) |
 | maps | `maps/v2/hsc_v2_<name>.hsp` | HealSparse, nside 1024 — see [maps.md](maps.md) |
 
 ## What changed from v1
@@ -33,7 +33,7 @@ pipeline as DP2. Paths below are relative to the HSC_PDR3 data directory on NERS
 | PSF model | HSC PSF as is | per-tract mean residual of the PSF stars, weighted by (m − 14), added to every source's PSF (r, i, z), unit-normalised |
 | optimal weight | applied by the merge | applied by the release builder (`scripts/step8_release_v2.py`); refitted with R_sel included |
 | survey-property cuts | per object | per **patch**, on the patch averages ([selection](#selection)) |
-| objects | 40.997 M | **62.731 M** at the same per-object noise (σ(We)/⟨R⟩ 0.3614 vs 0.3612) |
+| objects | 40.997 M | **60.693 M** at the same per-object noise (σ(We)/⟨R⟩ 0.3614 vs 0.3612) |
 
 ## Shape catalog (`release-v2`)
 
@@ -72,16 +72,17 @@ is **−0.74% of ⟨response⟩** for the whole release (R_sel ≈ −0.0018 per
 The patch-level cuts, masks and field cuts do not respond to shear. For a subsample, recompute it
 from `merge-v2_withcut`, which carries the shifted quantities. Errors: bootstrap over **tracts**.
 
-Whole release: ⟨γ₁⟩ = (−0.25 ± 0.14)×10⁻³, ⟨γ₂⟩ = (+0.14 ± 0.13)×10⁻³.
+Whole release: ⟨γ₁⟩ = (−0.17 ± 0.13)×10⁻³, ⟨γ₂⟩ = (+0.09 ± 0.14)×10⁻³.
 
-| field | tracts | N | ⟨γ₁⟩ [10⁻³] | ⟨γ₂⟩ [10⁻³] |
-|---|---|---|---|---|
-| GAMA09H | 89 | 13.32 M | −1.34 ± 0.23 | −0.13 ± 0.28 |
-| GAMA15H | 40 | 6.90 M | −1.17 ± 0.37 | +1.14 ± 0.44 |
-| HECTOMAP | 35 | 5.09 M | −0.51 ± 0.44 | −0.39 ± 0.35 |
-| VVDS | 88 | 13.63 M | +0.20 ± 0.29 | +0.51 ± 0.28 |
-| WIDE12H | 114 | 20.14 M | +0.62 ± 0.22 | −0.32 ± 0.24 |
-| XMM | 21 | 3.65 M | −0.68 ± 0.52 | +1.24 ± 0.62 |
+| field | tracts | N | unmasked area [deg²] | n [arcmin⁻²] | ⟨γ₁⟩ [10⁻³] | ⟨γ₂⟩ [10⁻³] |
+|---|---|---|---|---|---|---|
+| GAMA09H | 81 | 11.29 M | 78.4 | 40.0 | −1.09 ± 0.25 | −0.50 ± 0.31 |
+| GAMA15H | 40 | 6.90 M | 39.5 | 48.5 | −1.17 ± 0.36 | +1.14 ± 0.42 |
+| HECTOMAP | 35 | 5.09 M | 32.5 | 43.5 | −0.51 ± 0.42 | −0.39 ± 0.36 |
+| VVDS | 88 | 13.63 M | 88.1 | 43.0 | +0.20 ± 0.28 | +0.51 ± 0.29 |
+| WIDE12H | 114 | 20.14 M | 128.2 | 43.6 | +0.62 ± 0.23 | −0.32 ± 0.24 |
+| XMM | 21 | 3.65 M | 24.7 | 41.1 | −0.68 ± 0.52 | +1.24 ± 0.63 |
+| **all** | **379** | **60.69 M** | **391.4** | **43.1** | **−0.17 ± 0.13** | **+0.09 ± 0.14** |
 
 The per-field offsets are flat in size (trace) and magnitude: an additive term to budget, not a PSF
 effect ([null tests](null_tests.md)).
@@ -90,22 +91,25 @@ effect ([null tests](null_tests.md)).
 
 Patch level, on each patch's **average** over its objects (`scripts/patch_cuts_v2.json`): PSF FWHM 0.44–1.2″ in
 g, r, i, y and 0.48–1.2″ in z; |⟨e₁⟩|, |⟨e₂⟩| < 0.15 and |⟨e4₁⟩|, |⟨e4₂⟩| < 0.030 (PSF, all bands);
-⟨size4⟩ > 2.11 in z; `n_inputs` 3–10 in g, r, z, y and 3–15 in i. 18,683 of 21,079 patches pass.
+⟨size4⟩ > 2.11 in z; `n_inputs` 3–10 in g, r, z, y and 3–15 in i. 18,448 of 20,730 patches pass.
 
 Object level: `mag_gauss2` i < 25.5, g < 28, r < 27, z < 26.5, y < 27.5; |g−r|, |r−i|, |i−z|, |z−y| < 2
 (gauss2); `s2n_fpfs1` > 3 in r, i, z; trace > 0.05; `n_mask_base` < 0.035. **No |ε| cut** (f₂ replaces it).
 
 Sky: XMM dec ≤ −3.0 (removes the coherent γ₁ offset north of it); GAMA09H tracts 9072–9074, 9315, 9316
-(a low-density hole); and 12 patches that only form islands cut off from the main footprint (one
+(a low-density hole); the GAMA09H region 132.5 < RA < 140, 1.6 < Dec < 5 deg excluded by the HSC Y3
+cosmic-shear analysis (Li et al. 2023, arXiv:2304.00702) — removed **by position** from every v2 product
+(`exclude_regions` in `config/field_cuts_withcut.json`; the 8 tracts fully inside it, 10044–10047 and
+10286–10289, also leave the tract-patch list); and 12 patches that only form islands cut off from the main footprint (one
 connected region per field, two in HECTOMAP).
 
 | stage | objects |
 |---|---|
-| merged detections | 124,493,525 |
-| in the passing patches | 110,814,074 (89.0%) |
-| **release** | **62,731,063** (50.4%) |
+| merged detections | 121,138,111 |
+| in the passing patches | 107,610,525 (88.8%) |
+| **release** | **60,692,890** (50.1%) |
 
-Footprint: 524 deg² of occupied 3.4′ pixels, **405 deg² unmasked** (from the randoms) — 43.0 galaxies
+Footprint: 506 deg² of occupied 3.4′ pixels, **391.4 deg² unmasked** (from the randoms) — 43.1 galaxies
 per unmasked arcmin².
 
 ## Extinction
@@ -120,6 +124,6 @@ v1 recipe. Use `mag_b − a_b` for dereddened magnitudes and colours.
 `random/v2/<field>/<tract>/<x>,<y>.fits`, one file per release patch: the HSC pipeline randoms
 (100 per arcmin², i band) restricted to `detect_isPrimary`, the release patches and field cuts, and
 the v2 mask — bit 0 of `systematics-v1/<field>/<tract>/mask_<patch>.fits` not set at the random's own pixel.
-Columns `id, ra, dec, tract, patch_x, patch_y, x, y, i_n_inputs, adjust_density`. 145,876,345 randoms
-= 405.2 deg². The galaxies instead cut the Gaussian-weighted masked fraction (`n_mask_base` < 0.035),
+Columns `id, ra, dec, tract, patch_x, patch_y, x, y, i_n_inputs, adjust_density`. 140,907,399 randoms
+= 391.4 deg². The galaxies instead cut the Gaussian-weighted masked fraction (`n_mask_base` < 0.035),
 so near mask edges they are removed slightly more aggressively than the randoms.

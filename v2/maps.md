@@ -24,7 +24,7 @@ m = hsp.HealSparseMap.read("maps/v2/hsc_v2_density.hsp")
 m.get_values_pos(ra, dec, lonlat=True)       # value at positions [deg]
 ```
 
-Totals: 160,190 occupied pixels, 405.2 deg² unmasked, 62,731,063 galaxies, **43.0 galaxies per
+Totals: 154,474 occupied pixels, 391.4 deg² unmasked, 60,692,890 galaxies, **43.1 galaxies per
 unmasked arcmin²**. In the figures each row keeps every field's true shape on the sky; the rows are at
 different angular scales. Colour limits are the 2–98 percentiles.
 
