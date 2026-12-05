@@ -18,11 +18,11 @@ pipeline as DP2. Paths below are relative to the HSC_PDR3 data directory on NERS
 | patch selection | `patch_properties-v2.fits`, `patch_selection-v2.fits` | per-patch average survey properties and the patch cuts ([selection](#selection)) |
 | merge with patch cuts | `merge-v2_withcut/<field>/<tract>.fits` | the 18,448 passing patches: 107.6 M detections |
 | diagnostics | `diagnostics-v2/`, `figures-release-v2/` | per-tract null-test sums and stacked figures — [null tests](null_tests.md) |
-| **release** | `release-v2/<field>/<tract>.fits` | **379 tract files, 61,237,002 objects**, 331 columns, selection applied, w_opt applied, `e1`/`e2`/`response` and the extinction (`<b>_a_ext`, `<b>_mag_gauss2_dered`) added |
+| **release** | `release-v2/<field>/<tract>.fits` | **379 tract files, 61,237,002 objects** (`sel_0`) + 546,633 rows selected only under a ±0.01 shear (61,783,635 rows), 336 columns, w_opt applied, `e1`/`e2`/`response`, `sel_*` and the extinction (`<b>_a_ext`, `<b>_mag_gauss2_dered`) added |
 | extinction | `extinction-v2/<field>/<tract>.fits` | row-aligned with the release: `object_id`, `a_g…a_y` — see [Extinction](#extinction) |
-| photo-z | `release-pz-v2/<field>/<tract>.fits` | row-aligned with the release — see [photoz.md](photoz.md) |
+| photo-z | `release-pz-v2/<field>/<tract>.fits`, `<tract>_pdf.npy` | row-aligned with the release: point estimates for the 5 shear variants, unsheared p(z) — see [photoz.md](photoz.md) |
 | randoms | `random/v2/<field>/<tract>/<x>,<y>.fits` | 140.9 M randoms, 100 per arcmin² of unmasked area — see [Randoms](#randoms) |
-| maps | `maps/v2/hsc_v2_<name>.hsp` | HealSparse, nside 1024 — see [maps.md](maps.md) |
+| maps | `maps-v2/hsc_v2_<name>.hsp` | HealSparse, nside 1024 — see [maps.md](maps.md) |
 
 ## What changed from v1
 
@@ -37,7 +37,8 @@ pipeline as DP2. Paths below are relative to the HSC_PDR3 data directory on NERS
 
 ## Shape catalog (`release-v2`)
 
-One row per primary detection passing the [selection](#selection). `<b>` is `hsc_g` … `hsc_y`.
+One row per primary detection passing the [selection](#selection) as measured or under a shear g₁ or g₂ = ±0.01
+(`sel_*`); **the sample is `sel_0`**. `<b>` is `hsc_g` … `hsc_y`.
 
 | column | meaning |
 |---|---|
@@ -45,6 +46,7 @@ One row per primary detection passing the [selection](#selection). `<b>` is `hsc
 | `object_id`, `tract_id`, `patch_x`, `patch_y` | provenance; bootstrap over `tract_id` |
 | **`e1`, `e2`** | weighted ellipticity **e = wsel · fpfs1_e = wsel · w_opt · ε** — what the estimator consumes |
 | **`response`** | ½ Σᵢ (wsel ∂fpfs1_eᵢ/∂gᵢ + fpfs1_eᵢ ∂wsel/∂gᵢ): shape, weight and detection responses |
+| **`sel_0`**, `sel_1p`, `sel_1m`, `sel_2p`, `sel_2m` | passes the selection as measured / with every cut quantity shifted by ±0.01·dx/dg₁ or dg₂ (header `SELDG`) |
 | `fpfs1_e1`, `fpfs1_e2` | optimally weighted band-combined FPFS ellipticity **w_opt·ε**, WCS-corrected |
 | `fpfs1_de{1,2}_dg{1,2}` | ∂(w_opt ε)/∂g = w_opt ∂ε/∂g + ε ∂w_opt/∂g |
 | `wsel`, `dwsel_dg{1,2}` | detection weight and its response |
@@ -72,8 +74,10 @@ of the hard cuts (magnitudes, colours, r/i/z S/N, trace; every cut variable shif
 is **−0.76% of ⟨response⟩** for the whole release (R_sel ≈ −0.0019 per object, ⟨response⟩ = 0.247).
 The magnitude and colour cuts use the dereddened magnitudes; a_b does not respond to shear, so their
 responses are those of `mag_gauss2`.
-The patch-level cuts, masks and field cuts do not respond to shear. For a subsample, recompute it
-from `merge-v2_withcut`, which carries the shifted quantities. Errors: bootstrap over **tracts**.
+The patch-level cuts, masks and field cuts do not respond to shear. From the release,
+R_sel = ½ Σⱼ (Σ_{sel_jp} eⱼ − Σ_{sel_jm} eⱼ) / (2 · 0.01 · N_{sel_0}); for a subsample, apply its own cuts to each
+variant (sheared photo-z: `zbest_1p` … in `release-pz-v2`) and use the same formula
+([treecorr_example.py](treecorr_example.py)). Errors: bootstrap over **tracts**.
 
 Whole release: ⟨γ₁⟩ = (−0.17 ± 0.13)×10⁻³, ⟨γ₂⟩ = (+0.09 ± 0.14)×10⁻³.
 

@@ -2,7 +2,7 @@
 
 [← back to README](README.md) · [null tests](null_tests.md) · [photo-z](photoz.md)
 
-HealSparse maps of the release, `maps/v2/hsc_v2_<name>.hsp` (nside_sparse 1024 = 3.4′,
+HealSparse maps of the release, `maps-v2/hsc_v2_<name>.hsp` (nside_sparse 1024 = 3.4′,
 nside_coverage 32, NEST), built by `scripts/make_maps_v2.py`. Property maps are means over the galaxies in each pixel,
 with the definitions of the shear diagnostics (HSM PSF moments in arcsec²).
 
@@ -20,7 +20,7 @@ with the definitions of the shear diagnostics (HSM PSF moments in arcsec²).
 
 ```python
 import healsparse as hsp
-m = hsp.HealSparseMap.read("maps/v2/hsc_v2_density.hsp")
+m = hsp.HealSparseMap.read("maps-v2/hsc_v2_density.hsp")
 m.get_values_pos(ra, dec, lonlat=True)       # value at positions [deg]
 ```
 

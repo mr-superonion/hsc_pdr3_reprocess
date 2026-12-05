@@ -7,21 +7,25 @@ project `photoz-v2/`.
 
 ## Catalog
 
-`release-pz-v2/<field>/<tract>.fits`, **row-aligned with `release-v2`** (same `object_id` order), the
-rows of `merge-pz-v2_withcut` (photo-z of every merged detection) selected by `object_id`.
+`release-pz-v2/<field>/<tract>.fits`, **row-aligned with `release-v2`** (same `object_id` order; all
+61,783,635 rows, the `sel_1p … sel_2m` ones included), computed on the release itself
+(`step9_photoz.py --pdfs`). `<s>` is `0` (as measured) or `1p`, `1m`, `2p`, `2m`: magnitudes shifted by
+±0.01 · `dmag_gauss2_dg1` / `dg2`, i.e. the photo-z the object would have under a shear g₁ or g₂ = ±0.01
+(for the selection response of a tomographic cut).
 
 | column | meaning |
 |---|---|
 | `object_id` | as in `release-v2` |
 | `i_dered` | dereddened i: `hsc_i_mag_gauss2 − a_i` (the model was trained to i ≈ 25.5; flag beyond) |
-| `zmode_0` | mode of p(z) |
-| `z025_0`, `z160_0`, `z500_0`, `z840_0`, `z975_0` | 2.5 / 16 / 50 / 84 / 97.5 % points of the p(z) CDF |
-| `zbest_0` | argmin of the risk with γ = 0.15 (xlens convention) |
+| `zmode_<s>` | mode of p(z) |
+| `z025_<s>`, `z160_<s>`, `z500_<s>`, `z840_<s>`, `z975_<s>` | 2.5 / 16 / 50 / 84 / 97.5 % points of the p(z) CDF |
+| `zbest_<s>` | argmin of the risk with γ = 0.15 (xlens convention) |
 
-Inputs: `hsc_<b>_mag_gauss2 − a_<b>` (`extinction-v2` / `extinction-merge-v2_withcut`), features
-`[i, g−r, r−i, i−z, z−y]`, no magnitude errors; p(z) on 601 points over 0 < z < 6. Undistorted catalog
-only: no sheared (1p/1m/2p/2m) photo-z and no stored p(z) (`scripts/step9_photoz.py --pdfs` writes them,
-≈ 150 GB for the release).
+p(z) of the unsheared catalog: `release-pz-v2/<field>/<tract>_pdf.npy`, float32 array N × 601, row i = row i
+of the release; columns on the grid `release-pz-v2/zgrid.npy` (0 ≤ z ≤ 6, step 0.01); each row integrates to 1.
+
+Inputs: `hsc_<b>_mag_gauss2 − a_<b>` (`extinction-v2`), features
+`[i, g−r, r−i, i−z, z−y]`, no magnitude errors; p(z) on 601 points over 0 ≤ z ≤ 6 (≈ 150 GB in all).
 
 ## Training
 
